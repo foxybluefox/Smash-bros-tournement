@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The 1,024-Pedestal Crucible — Bingo Drum Edition</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --panel: #131822;
+    --panel-2: #1c2333;
+    --border: #2a344a;
+    --line-color: #3b4a6b;
+    --text: #f3f6fc;
+    --muted: #8f9bb3;
+    --smash-red: #ff2e4c;
+    --smash-orange: #ff6b35;
+    --sky: #38bdf8;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --danger: #ff4766;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background:
+      radial-gradient(circle at 15% 0%, rgba(255, 46, 76, 0.14) 0%, transparent 45%),
+      radial-gradient(circle at 85% 10%, rgba(56, 189, 248, 0.12) 0%, transparent 50%),
+      var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 16px;
+  }
+  .container { max-width: 1400px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  header {
+    background: var(--panel); border: 1px solid var(--border);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45); border-radius: 14px;
+    padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .flaming-smash-logo {
+    width: 52px; height: 52px; flex-shrink: 0;
+    filter: drop-shadow(0 0 10px rgba(255, 70, 35, 0.65));
+    animation: flameFlicker 2.5s infinite alternate ease-in-out;
+  }
+  @keyframes flameFlicker {
+    0% { transform: scale(1) rotate(-1deg); }
+    50% { transform: scale(1.04) rotate(1deg); }
+    100% { transform: scale(1.01) rotate(-0.5deg); }
+  }
+  h1 { margin: 0; font-size: 1.18rem; letter-spacing: 0.6px; text-transform: uppercase; }
+  h1 span { color: var(--smash-red); }
+  .badge {
+    background: rgba(255, 46, 76, 0.15); color: var(--smash-red);
+    border: 1px solid rgba(255, 46, 76, 0.45); font-size: 0.7rem; font-weight: 700;
+    padding: 2px 8px; border-radius: 6px; margin-left: 6px;
+  }
+  .sub { color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
+
+  .toast-banner {
+    display: none; background: rgba(16, 185, 129, 0.16); border: 1px solid var(--emerald);
+    color: #fff; padding: 9px 14px; border-radius: 10px; font-size: 0.82rem; font-weight: 600;
+  }
+  .toast-banner.show { display: block; }
+
+  .nav-tabs {
+    display: flex; flex-wrap: wrap; gap: 8px; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 6px;
+  }
+  .nav-tab {
+    flex: 1; min-width: 170px; background: transparent; border: 1px solid transparent;
+    color: var(--muted); padding: 10px 14px; border-radius: 8px; font-size: 0.86rem; font-weight: 700; cursor: pointer;
+  }
+  .nav-tab.active {
+    background: linear-gradient(135deg, rgba(255, 46, 76, 0.22), rgba(255, 107, 53, 0.18));
+    border-color: rgba(255, 46, 76, 0.55); color: #fff;
+  }
+  .tab-pane { display: none; flex-direction: column; gap: 16px; }
+  .tab-pane.active { display: flex; }
+
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .segmented { display: inline-flex; background: #0b0e14; border: 1px solid var(--border); border-radius: 8px; padding: 3px; }
+  .segmented button { background: transparent; border: none; color: var(--muted); padding: 6px 10px; font-size: 0.78rem; font-weight: 600; border-radius: 6px; cursor: pointer; }
+  .segmented button.active { background: var(--smash-red); color: #fff; }
+  .btn { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); padding: 6px 11px; border-radius: 7px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+  .btn:hover:not(:disabled) { border-color: var(--sky); background: #242d42; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-sync { color: var(--emerald); border-color: rgba(16, 185, 129, 0.45); }
+  .btn-sync.connected { background: rgba(16, 185, 129, 0.18); color: #fff; }
+  .btn-undo { color: var(--sky); border-color: rgba(56, 189, 248, 0.45); }
+  .btn-danger { color: #ff758f; border-color: rgba(255, 71, 102, 0.45); }
+  .btn-danger.armed { background: rgba(255, 46, 76, 0.3); border-color: var(--smash-red); color: #fff; }
+
+  .card { background: var(--panel); border: 1px solid var(--border); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); border-radius: 14px; padding: 14px 18px; }
+  .filters-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-bottom: 10px; }
+  label.chk { display: inline-flex; align-items: center; gap: 7px; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
+  label.chk input { accent-color: var(--smash-red); width: 15px; height: 15px; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; }
+  .stat-box { background: #0b0e14; border: 1px solid var(--border); border-radius: 10px; padding: 10px 13px; }
+  .stat-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+  .stat-val { font-size: 1.3rem; font-weight: 800; margin-top: 3px; }
+  .stat-val.sky { color: var(--sky); }
+  .stat-val.amber { color: var(--amber); }
+  .stat-val.emerald { color: var(--emerald); }
+
+  .results-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; }
+  .results-grid.two-col { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 760px) { .results-grid, .results-grid.two-col { grid-template-columns: 1fr; } }
+  .res-card { background: #0b0e14; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
+  .res-step { font-size: 0.7rem; font-weight: 700; color: var(--sky); letter-spacing: 0.7px; text-transform: uppercase; }
+  .res-main { font-size: 1.22rem; font-weight: 800; margin: 5px 0 3px; min-height: 1.5rem; }
+  .res-sub { font-size: 0.76rem; color: var(--muted); }
+
+  .spin-controls-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .spin-master {
+    flex: 1; min-width: 240px; padding: 14px; border: none; border-radius: 12px;
+    font-size: 1rem; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; color: #fff;
+    background: linear-gradient(90deg, #e11d48, #ff2e4c, #ff6b35); cursor: pointer;
+    box-shadow: 0 6px 20px rgba(255, 46, 76, 0.35);
+  }
+  .spin-master.arena-btn { width: 100%; background: linear-gradient(90deg, #0284c7, #2563eb, #38bdf8); box-shadow: 0 6px 20px rgba(56, 189, 248, 0.28); }
+  .spin-master:disabled { opacity: 0.5; cursor: not-allowed; }
+  .auto-roll-btn {
+    padding: 14px 20px; border-radius: 12px; font-size: 0.92rem; font-weight: 800; letter-spacing: 0.6px;
+    text-transform: uppercase; cursor: pointer; background: var(--panel-2); border: 1px solid var(--sky); color: var(--sky);
+  }
+  .auto-roll-btn.running { background: linear-gradient(90deg, #f59e0b, #ef4444); border-color: #fff; color: #fff; }
+
+  /* ==================== TUMBLING DRUM + CHUTE + PEDESTAL ==================== */
+  .chambers-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .chambers-grid.two-col { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 980px) { .chambers-grid, .chambers-grid.two-col { grid-template-columns: 1fr; } }
+
+  .chamber-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px; display: flex; flex-direction: column; align-items: center;
+  }
+  .chamber-head { width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .chamber-tag { font-size: 0.68rem; font-weight: 800; color: var(--smash-red); text-transform: uppercase; }
+  .chamber-title { font-size: 1rem; font-weight: 700; }
+
+  .drum-canvas { width: 240px; height: 220px; display: block; }
+
+  .chute-track {
+    width: 12px; height: 22px; margin: -6px auto 0;
+    background: linear-gradient(90deg, #1a2232, #38bdf8 50%, #1a2232);
+    border-left: 2px solid #48587a; border-right: 2px solid #48587a;
+    position: relative; overflow: hidden;
+  }
+  .chute-track.ejecting::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, transparent, #fff, transparent);
+    animation: chuteFlash 0.35s linear infinite;
+  }
+  @keyframes chuteFlash {
+    0% { transform: translateY(-100%); }
+    100% { transform: translateY(100%); }
+  }
+
+  .pedestal-slot {
+    width: 100%; max-width: 250px; min-height: 58px;
+    background: #0b0e14; border: 2px solid var(--border); border-radius: 12px;
+    padding: 8px 12px; display: flex; align-items: center; gap: 10px;
+    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.75);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .pedestal-slot.locked {
+    border-color: var(--emerald);
+    box-shadow: 0 0 16px rgba(16, 185, 129, 0.28), inset 0 0 14px rgba(16, 185, 129, 0.12);
+    animation: slotLock 0.32s ease-out;
+  }
+  @keyframes slotLock {
+    0% { transform: translateY(-8px) scale(0.96); }
+    65% { transform: translateY(2px) scale(1.02); }
+    100% { transform: translateY(0) scale(1); }
+  }
+  .pedestal-orb {
+    width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+    background: #1c2333; border: 2px solid rgba(255,255,255,0.25);
+    box-shadow: inset -4px -5px 9px rgba(0,0,0,0.5), inset 3px 3px 7px rgba(255,255,255,0.25);
+  }
+  .pedestal-meta { min-width: 0; flex: 1; }
+  .pedestal-code { font-size: 0.65rem; font-weight: 800; color: var(--sky); text-transform: uppercase; letter-spacing: 0.5px; }
+  .pedestal-val { font-size: 0.94rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ball-foot { margin-top: 8px; font-size: 0.74rem; color: var(--muted); text-align: center; }
+
+  .ball-tray { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; padding: 6px 2px; align-items: center; min-height: 42px; }
+  .tray-pill { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; background: #0b0e14; border: 1px solid var(--border); border-radius: 999px; padding: 5px 11px; font-size: 0.76rem; font-weight: 700; }
+  .tray-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+
+  .roster-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .roster-search { background: #0b0e14; border: 1px solid var(--border); color: var(--text); padding: 7px 11px; border-radius: 8px; font-size: 0.82rem; min-width: 240px; }
+  .roster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 8px; max-height: 540px; overflow-y: auto; padding-right: 4px; }
+  .char-tile { background: #0b0e14; border: 1px solid var(--border); border-radius: 9px; padding: 7px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .char-tile.all-used { opacity: 0.42; }
+  .char-tile-name { font-size: 0.8rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .char-tile-tag { font-size: 0.65rem; color: var(--muted); }
+  .skin-squares { display: flex; gap: 3px; flex-shrink: 0; }
+  .sq { width: 18px; height: 18px; border-radius: 4px; font-size: 0.66rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; background: #161d2b; border: 1px solid #2d3952; color: var(--muted); cursor: pointer; user-select: none; }
+  .sq:hover { border-color: var(--sky); color: #fff; }
+  .sq.used { background: var(--smash-red); border-color: #ff758f; color: #fff; text-decoration: line-through; }
+
+  .bracket-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .bracket-bar select, .bracket-bar input { background: #0b0e14; border: 1px solid var(--border); color: var(--text); padding: 7px 10px; border-radius: 8px; font-size: 0.81rem; }
+  .side-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .side-pill { background: #0b0e14; border: 1px solid var(--border); color: var(--muted); padding: 7px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+  .side-pill.active-w { border-color: var(--sky); color: var(--sky); background: rgba(56, 189, 248, 0.14); }
+  .side-pill.active-l { border-color: var(--smash-red); color: var(--smash-red); background: rgba(255, 46, 76, 0.14); }
+  .side-pill.active-gf { border-color: var(--amber); color: var(--amber); background: rgba(245, 158, 11, 0.14); }
+
+  .tree-viewport { background: #080b10; border: 1px solid var(--border); border-radius: 14px; padding: 18px; overflow-x: auto; overflow-y: auto; max-height: 78vh; }
+  .tree-flex { display: flex; align-items: stretch; gap: 0; min-width: max-content; }
+  .tree-col { display: flex; flex-direction: column; width: 280px; flex-shrink: 0; }
+  .tree-col-header { text-align: center; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase; color: var(--sky); background: #131822; border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; margin-bottom: 14px; position: sticky; top: 0; z-index: 10; }
+  .tree-col-body { flex: 1; display: flex; flex-direction: column; justify-content: space-around; }
+  .tree-node-wrap { position: relative; display: flex; align-items: center; padding: 6px 0; }
+  .connector-col { width: 34px; flex-shrink: 0; display: flex; flex-direction: column; justify-content: space-around; padding-top: 42px; }
+  .conn-pair { flex: 1; display: flex; flex-direction: column; justify-content: center; position: relative; }
+  .conn-bracket { height: 50%; width: 50%; border-top: 2px solid var(--line-color); border-right: 2px solid var(--line-color); border-bottom: 2px solid var(--line-color); border-top-right-radius: 6px; border-bottom-right-radius: 6px; position: relative; }
+  .conn-bracket::after { content: ""; position: absolute; right: -18px; top: 50%; width: 18px; height: 2px; background: var(--line-color); }
+  .conn-straight { height: 2px; width: 100%; background: var(--line-color); }
+
+  .match-node { width: 100%; background: #131822; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5); }
+  .match-node:hover { border-color: var(--sky); }
+  .match-node.done { border-color: rgba(16, 185, 129, 0.55); }
+  .match-node.losers { border-color: rgba(255, 46, 76, 0.45); }
+  .match-node.gf { border-color: rgba(245, 158, 11, 0.6); }
+  .match-node.highlight { border-color: var(--amber); box-shadow: 0 0 18px rgba(245, 158, 11, 0.45); }
+  .node-head { background: #0b0e14; padding: 4px 8px; font-size: 0.68rem; color: var(--muted); display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+  .node-slot { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 6px 8px; font-size: 0.77rem; border-bottom: 1px solid rgba(42, 52, 74, 0.6); }
+  .node-slot:last-of-type { border-bottom: none; }
+  .node-slot.winner { background: rgba(16, 185, 129, 0.14); color: #fff; font-weight: 700; }
+  .node-slot.dropped { background: rgba(255, 46, 76, 0.08); opacity: 0.74; }
+  .node-slot.eliminated { opacity: 0.42; text-decoration: line-through; }
+  .node-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 198px; }
+  .node-win-btn { background: #1c2333; border: 1px solid var(--border); color: var(--sky); font-size: 0.66rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; cursor: pointer; flex-shrink: 0; }
+  .node-win-btn:hover { background: var(--sky); color: #0b0e14; }
+  .node-foot { background: #0b0e14; border-top: 1px solid var(--border); padding: 4px 8px; display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 0.67rem; color: var(--muted); }
+  .node-mini-btn { background: transparent; border: 1px solid var(--border); color: var(--text); font-size: 0.65rem; padding: 2px 5px; border-radius: 4px; cursor: pointer; }
+  .node-mini-btn:hover { border-color: var(--sky); color: var(--sky); }
+
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(8, 11, 16, 0.88); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 12px; z-index: 60; }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: #131822; border: 1px solid var(--border); box-shadow: 0 12px 36px rgba(0, 0, 0, 0.75); border-radius: 14px; max-width: 820px; width: 100%; max-height: 92vh; overflow-y: auto; padding: 18px; }
+  .modal h3 { margin: 0 0 6px; color: var(--sky); }
+  .tag-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .story-tag { background: #0b0e14; border: 1px solid var(--border); color: var(--muted); padding: 4px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; cursor: pointer; }
+  .story-tag.active { border-color: var(--sky); color: var(--sky); background: rgba(56, 189, 248, 0.14); }
+  .raster-grid { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.82rem; background: #0b0e14; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .raster-grid th, .raster-grid td { border-bottom: 1px solid var(--border); border-right: 1px solid rgba(42, 52, 74, 0.5); padding: 6px 8px; vertical-align: middle; }
+  .raster-grid th { background: #1a2130; color: var(--sky); font-size: 0.75rem; text-transform: uppercase; text-align: center; }
+  .raster-grid td.stat-lbl { font-weight: 600; color: #e2e8f0; width: 32%; }
+  .stepper-cell { display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: wrap; }
+  .step-btn { background: #1c2333; border: 1px solid var(--border); color: var(--sky); width: 26px; height: 26px; border-radius: 6px; font-weight: 800; cursor: pointer; }
+  .step-btn:hover { background: var(--sky); color: #0b0e14; }
+  .quick-pill { background: #131822; border: 1px solid var(--border); color: var(--muted); padding: 3px 7px; border-radius: 5px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
+  .quick-pill:hover { border-color: var(--sky); color: #fff; }
+  .raster-num { width: 68px; text-align: center; background: #080b10; border: 1px solid var(--border); color: #fff; padding: 4px 6px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; }
+  .time-pair { display: inline-flex; align-items: center; gap: 3px; }
+  .time-box { width: 44px; text-align: center; background: #080b10; border: 1px solid var(--border); color: #fff; padding: 4px; border-radius: 5px; font-size: 0.82rem; font-weight: 700; }
+  .item-slots-wrap { margin-top: 6px; display: flex; flex-direction: column; gap: 4px; }
+  .item-select-row { display: flex; align-items: center; gap: 5px; font-size: 0.72rem; color: var(--amber); }
+  .item-select-row select { flex: 1; background: #080b10; border: 1px solid rgba(245, 158, 11, 0.45); color: #fff; padding: 4px 6px; border-radius: 5px; font-size: 0.75rem; }
+  textarea.chronicle-box { width: 100%; min-height: 260px; background: #080b10; border: 1px solid var(--border); color: var(--text); padding: 12px; border-radius: 10px; font-family: monospace; font-size: 0.8rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">
+      <svg class="flaming-smash-logo" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-label="Flaming Smash Symbol">
+        <defs>
+          <linearGradient id="smashFlameGrad" x1="45%" y1="0%" x2="55%" y2="100%">
+            <stop offset="0%" stop-color="#ff6a00"/><stop offset="38%" stop-color="#ff2a1a"/><stop offset="68%" stop-color="#c9184a"/><stop offset="88%" stop-color="#432371"/><stop offset="100%" stop-color="#1d3587"/>
+          </linearGradient>
+          <mask id="smashCrossCutout">
+            <rect width="200" height="200" fill="white"/><circle cx="82" cy="126" r="46" fill="black"/>
+            <rect x="61" y="76" width="13" height="100" fill="white"/><rect x="32" y="136" width="100" height="9" fill="white"/>
+          </mask>
+        </defs>
+        <g mask="url(#smashCrossCutout)">
+          <path fill="url(#smashFlameGrad)" d="M 118,8 C 112,26 95,38 98,56 C 88,46 86,28 92,16 C 72,30 62,52 67,72 C 58,62 56,48 60,38 C 42,54 34,76 41,96 C 32,88 28,76 30,66 C 16,86 15,112 24,132 C 15,128 10,122 8,116 C 10,136 22,150 34,158 C 26,158 20,156 16,153 C 28,174 52,188 82,190 C 106,192 132,186 154,174 C 144,173 136,169 131,164 C 152,164 170,152 182,134 C 170,138 158,137 150,132 C 172,126 186,108 192,86 C 178,94 164,95 154,90 C 174,78 184,56 184,32 C 170,46 154,52 142,48 C 154,34 156,18 148,6 C 138,22 124,28 118,8 Z"/>
+        </g>
+      </svg>
+      <div>
+        <h1>THE 1,024-PEDESTAL <span>CRUCIBLE</span> <span class="badge">TUMBLING DRUM</span></h1>
+        <div class="sub">Physics Bingo Cages • Silent / SFX Only • No Back-to-Back BYEs • Site ↔ Sheet ↔ Doc Sync</div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div class="segmented" id="modeSwitch">
+        <button data-mode="cascade" class="active">1-by-1 Cascade</button>
+        <button data-mode="all">All At Once</button>
+      </div>
+      <button class="btn" id="soundBtn">🔊 SFX On</button>
+      <button class="btn btn-sync" id="syncModalBtn">● Sheet + Doc Sync</button>
+      <button class="btn btn-undo" id="undoBtn" disabled>↩ Undo</button>
+      <button class="btn btn-danger" id="resetBtn">Reset All</button>
+    </div>
+  </header>
+
+  <div class="toast-banner" id="toastBanner"></div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" data-tab="tabWheels">1. Bingo Drums &amp; Board</button>
+    <button class="nav-tab" data-tab="tabBracket">2. Line Bracket Tree (Double Elim)</button>
+    <button class="nav-tab" data-tab="tabChronicle">3. Switch Match Logs &amp; Story Export</button>
+  </div>
+
+  <!-- ==================== TAB 1: BINGO DRUMS ==================== -->
+  <div class="tab-pane active" id="tabWheels">
+    <div class="card">
+      <div class="filters-row">
+        <label class="chk"><input type="checkbox" id="chkDlc" checked /> Include DLC (Fighters &amp; Stages)</label>
+        <label class="chk"><input type="checkbox" id="chkEcho" checked /> Include Echo Fighters (ε)</label>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-label">Active Warriors</div><div class="stat-val" id="statChars">95 / 95</div></div>
+        <div class="stat-box"><div class="stat-label">Captives Remaining</div><div class="stat-val sky" id="statPairs">760 / 760</div></div>
+        <div class="stat-box"><div class="stat-label">Blank Pedestals (BYE)</div><div class="stat-val amber" id="statBye">264 / 264 (25.8%)</div></div>
+        <div class="stat-box"><div class="stat-label">Winners R1 Seeded</div><div class="stat-val emerald" id="statSeeded">0 / 1024</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="results-grid">
+        <div class="res-card"><div class="res-step">1. Warrior / Prism Squad</div><div class="res-main" id="resFighter">—</div><div class="res-sub" id="resFighterSub">Ready to tumble</div></div>
+        <div class="res-card"><div class="res-step">2. Skin Faction / Prism Code (1–8)</div><div class="res-main" id="resSkin">—</div><div class="res-sub" id="resSkinSub">Skin 1 = Original • 2–8 = Clones</div></div>
+        <div class="res-card"><div class="res-step">3. Conditioning (1–9)</div><div class="res-main" id="resCpu">—</div><div class="res-sub" id="resCpuSub">Control intensity</div></div>
+      </div>
+      <div class="spin-controls-row">
+        <button class="spin-master" id="drawAllBtn">🎱 Tumble Drums &amp; Seed Bracket</button>
+        <button class="auto-roll-btn" id="autoRollBtn">🔄 Auto-Draw: OFF</button>
+      </div>
+    </div>
+
+    <div class="chambers-grid">
+      <div class="chamber-card">
+        <div class="chamber-head"><div><div class="chamber-tag">Drum 1</div><div class="chamber-title">Warrior / Prism / BYE</div></div></div>
+        <canvas class="drum-canvas" id="drum1" width="240" height="220"></canvas>
+        <div class="chute-track" id="chute1"></div>
+        <div class="pedestal-slot" id="slot1"><div class="pedestal-orb" id="orb1"></div><div class="pedestal-meta"><div class="pedestal-code">PEDESTAL 1</div><div class="pedestal-val" id="val1">Awaiting draw</div></div></div>
+        <div class="ball-foot" id="footW1">95 Warriors + ★ BYE (No back-to-back BYEs)</div>
+      </div>
+
+      <div class="chamber-card">
+        <div class="chamber-head"><div><div class="chamber-tag">Drum 2</div><div class="chamber-title">Skin Faction / Prism Slot (1–8)</div></div></div>
+        <canvas class="drum-canvas" id="drum2" width="240" height="220"></canvas>
+        <div class="chute-track" id="chute2"></div>
+        <div class="pedestal-slot" id="slot2"><div class="pedestal-orb" id="orb2"></div><div class="pedestal-meta"><div class="pedestal-code">PEDESTAL 2</div><div class="pedestal-val" id="val2">Awaiting draw</div></div></div>
+        <div class="ball-foot">Locks pulled skins/slots per warrior</div>
+      </div>
+
+      <div class="chamber-card">
+        <div class="chamber-head"><div><div class="chamber-tag">Drum 3</div><div class="chamber-title">Conditioning (1 – 9)</div></div></div>
+        <canvas class="drum-canvas" id="drum3" width="240" height="220"></canvas>
+        <div class="chute-track" id="chute3"></div>
+        <div class="pedestal-slot" id="slot3"><div class="pedestal-orb" id="orb3"></div><div class="pedestal-meta"><div class="pedestal-code">PEDESTAL 3</div><div class="pedestal-val" id="val3">Awaiting draw</div></div></div>
+        <div class="ball-foot">Lv. 1 (Blue) → Lv. 9 (Red)</div>
+      </div>
+    </div>
+
+    <div class="card" style="padding:10px 16px;">
+      <div style="font-size:0.7rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.6px; margin-bottom:4px;">Recently Ejected Spheres</div>
+      <div class="ball-tray" id="ballTray"><span style="font-size:0.78rem; color:var(--muted);">No spheres drawn yet.</span></div>
+    </div>
+
+    <div class="card">
+      <div class="results-grid two-col">
+        <div class="res-card"><div class="res-step">Arena (#1 – #115)</div><div class="res-main" id="resArena">—</div><div class="res-sub" id="resArenaSub">Repeatable stage pool</div></div>
+        <div class="res-card"><div class="res-step">Stage Form (3 Forms)</div><div class="res-main" id="resForm">—</div><div class="res-sub" id="resFormSub">Normal • Battlefield • Ω Form</div></div>
+      </div>
+      <button class="spin-master arena-btn" id="drawArenaBtn">🏟️ Tumble Arena + Stage Form Drums</button>
+    </div>
+
+    <div class="chambers-grid two-col">
+      <div class="chamber-card">
+        <div class="chamber-head"><div><div class="chamber-tag">Arena Drum</div><div class="chamber-title">Stage Draw (115)</div></div></div>
+        <canvas class="drum-canvas" id="drumArena" width="240" height="220"></canvas>
+        <div class="chute-track" id="chuteArena"></div>
+        <div class="pedestal-slot" id="slotArena"><div class="pedestal-orb" id="orbArena"></div><div class="pedestal-meta"><div class="pedestal-code">STAGE SLOT</div><div class="pedestal-val" id="valArena">Awaiting draw</div></div></div>
+        <div class="ball-foot" id="footArena">115 Stages (103 Base + 12 DLC)</div>
+      </div>
+
+      <div class="chamber-card">
+        <div class="chamber-head"><div><div class="chamber-tag">Form Drum</div><div class="chamber-title">Stage Form (3)</div></div></div>
+        <canvas class="drum-canvas" id="drumForm" width="240" height="220"></canvas>
+        <div class="chute-track" id="chuteForm"></div>
+        <div class="pedestal-slot" id="slotForm"><div class="pedestal-orb" id="orbForm"></div><div class="pedestal-meta"><div class="pedestal-code">FORM SLOT</div><div class="pedestal-val" id="valForm">Awaiting draw</div></div></div>
+        <div class="ball-foot">Normal Form • Battlefield Form • Ω Form</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="roster-header">
+        <div>
+          <strong style="color:var(--smash-red); font-size:0.95rem;">Live Bingo Board — All Warriors &amp; Prism Squads (1 – 8)</strong>
+          <div style="font-size:0.76rem; color:var(--muted);">Hover any Prism Squad square to see the exact warrior name &amp; class (e.g. Blue 3 = Hideaki) • Click to toggle lock</div>
+        </div>
+        <input type="text" id="rosterSearch" class="roster-search" placeholder="Search warrior, Hideaki, Blue, Mii..." />
+      </div>
+      <div class="roster-grid" id="rosterGrid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 2: HORIZONTAL LINE BRACKET TREE ==================== -->
+  <div class="tab-pane" id="tabBracket">
+    <div class="card">
+      <div class="bracket-bar">
+        <div class="side-pills" id="sidePills">
+          <button class="side-pill active-w" data-side="W">▲ Winners Tree</button>
+          <button class="side-pill" data-side="L">▼ Losers Tree (2nd Chance)</button>
+          <button class="side-pill" data-side="GF">👑 Grand Finals</button>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <select id="bracketSizeSelect">
+            <option value="8">8 Slots (Test Size)</option><option value="16">16 Slots (Test Size)</option><option value="32">32 Slots</option>
+            <option value="64">64 Slots</option><option value="128">128 Slots</option><option value="256">256 Slots</option>
+            <option value="512">512 Slots</option><option value="1024" selected>1,024 Slots (Full Crucible)</option>
+          </select>
+          <select id="podSelect"></select>
+          <input type="text" id="bracketSearch" placeholder="Highlight warrior / Hideaki..." />
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn" id="autoFillDemoBtn">⚡ Quick-Fill Slots (Test)</button>
+          <button class="btn btn-danger" id="clearBracketBtn">Clear Bracket</button>
+        </div>
+      </div>
+      <div style="margin-top:8px; font-size:0.79rem; color:var(--muted);" id="bracketSummaryText"></div>
+    </div>
+    <div class="tree-viewport"><div class="tree-flex" id="treeCanvas"></div></div>
+  </div>
+
+  <!-- ==================== TAB 3: SWITCH MATCH LOGS & STORY EXPORT ==================== -->
+  <div class="tab-pane" id="tabChronicle">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <div>
+          <strong style="color:var(--sky); font-size:0.95rem;">Completed Duels &amp; Switch Results Screen Export</strong>
+          <div style="font-size:0.78rem; color:var(--muted);">Auto-syncs to your Google Sheet &amp; Google Doc when connected.</div>
+        </div>
+        <button class="btn btn-sync" id="copyChronicleBtn">📋 Copy Chronicle Log</button>
+      </div>
+      <textarea class="chronicle-box" id="chronicleOutput" readonly></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- SMART QUICK-TAP SWITCH RESULTS RASTER MODAL -->
+<div class="modal-backdrop" id="resultsModal">
+  <div class="modal">
+    <h3 id="resModalTitle">Switch End-of-Match Results Raster</h3>
+    <div class="tag-strip" id="battleTagStrip">
+      <button type="button" class="story-tag" data-tag="3-Stock Clean Sweep">3-Stock Clean Sweep</button>
+      <button type="button" class="story-tag" data-tag="Last-Stock Nailbiter">Last-Stock Nailbiter</button>
+      <button type="button" class="story-tag" data-tag="Self-Destruct Finish">Self-Destruct Finish</button>
+      <button type="button" class="story-tag" data-tag="Relic / Item Comeback">Relic / Item Comeback</button>
+      <button type="button" class="story-tag" data-tag="Relentless Ground Pressure">Relentless Ground Pressure</button>
+      <button type="button" class="story-tag" data-tag="Aerial Dominance">Aerial Dominance</button>
+      <button type="button" class="story-tag" data-tag="Mind-Control Device Cracked">Mind-Control Device Cracked</button>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px; background:#0b0e14; padding:10px; border-radius:10px; border:1px solid var(--border);">
+      <div style="flex:1; min-width:160px;"><label style="font-size:0.73rem; color:var(--sky); display:block; margin-bottom:4px;">Match Duration (MM : SS)</label><div class="time-pair"><input type="number" min="0" max="99" id="durMin" class="time-box" placeholder="03" /><span>:</span><input type="number" min="0" max="59" id="durSec" class="time-box" placeholder="42" /></div></div>
+      <div style="flex:1; min-width:180px;"><label style="font-size:0.73rem; color:var(--sky); display:block; margin-bottom:4px;">Duel Winner</label><select id="statWinnerSelect" style="width:100%; background:#080b10; border:1px solid var(--border); color:#fff; padding:6px; border-radius:6px;"><option value="">-- Select Winner --</option><option value="p1" id="optP1">Player 1</option><option value="p2" id="optP2">Player 2</option></select></div>
+    </div>
+    <table class="raster-grid"><thead><tr><th style="text-align:left; padding-left:10px;">Switch Stat</th><th id="thP1">Player 1</th><th id="thP2">Player 2</th></tr></thead><tbody id="statTableBody"></tbody></table>
+    <div style="margin-top:8px;"><label style="font-size:0.74rem; color:var(--sky);">Extra Duel Notes</label><input type="text" id="statNotes" style="width:100%; background:#080b10; border:1px solid var(--border); color:#fff; padding:7px; border-radius:6px;" /></div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;"><button class="btn" id="closeResModalBtn">Cancel</button><button class="btn btn-sync" id="saveResModalBtn">Save Raster, Sync &amp; Advance</button></div>
+  </div>
+</div>
+
+<!-- GOOGLE SHEET + DOC SYNC MODAL -->
+<div class="modal-backdrop" id="syncModal">
+  <div class="modal">
+    <h3>Google Sheet + Google Doc Live Bridge</h3>
+    <p style="font-size:0.82rem; color:var(--muted);">Paste your Google Apps Script Web App URL below.</p>
+    <input type="url" id="webhookInput" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%; background:#080b10; border:1px solid var(--border); color:#fff; padding:9px; border-radius:8px; margin-bottom:12px;" />
+    <div style="display:flex; justify-content:flex-end; gap:8px;"><button class="btn" id="closeSyncBtn">Close</button><button class="btn btn-sync" id="saveSyncBtn">Save &amp; Connect</button></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const STORAGE_KEY = 'ssbu_bingo_drum_v2';
+
+  const MII_COLORS = [
+    { name: 'Mii Red', codePrefix: 'Red', hex: '#ef4444', roster: { 1:{name:'Marcus',cls:'Mii Brawler'}, 2:{name:'Akane',cls:'Mii Gunner'}, 3:{name:'Kaelen',cls:'Mii Swordfighter'}, 4:{name:'Tessa',cls:'Mii Gunner'}, 5:{name:'Riku',cls:'Mii Brawler'}, 6:{name:'Freya',cls:'Mii Swordfighter'}, 7:{name:'Caleb',cls:'Mii Gunner'}, 8:{name:'Yuna',cls:'Mii Brawler'} } },
+    { name: 'Mii Orange', codePrefix: 'Orange', hex: '#f97316', roster: { 1:{name:'Elena',cls:'Mii Brawler'}, 2:{name:'Renji',cls:'Mii Gunner'}, 3:{name:'Lyra',cls:'Mii Swordfighter'}, 4:{name:'Owen',cls:'Mii Swordfighter'}, 5:{name:'Mika',cls:'Mii Gunner'}, 6:{name:'Orion',cls:'Mii Brawler'}, 7:{name:'Nora',cls:'Mii Swordfighter'}, 8:{name:'Daichi',cls:'Mii Gunner'} } },
+    { name: 'Mii Yellow', codePrefix: 'Yellow', hex: '#eab308', roster: { 1:{name:'Devon',cls:'Mii Brawler'}, 2:{name:'Hinata',cls:'Mii Gunner'}, 3:{name:'Theron',cls:'Mii Swordfighter'}, 4:{name:'Iris',cls:'Mii Brawler'}, 5:{name:'Kenji',cls:'Mii Swordfighter'}, 6:{name:'Astrid',cls:'Mii Gunner'}, 7:{name:'Gavin',cls:'Mii Brawler'}, 8:{name:'Aoi',cls:'Mii Swordfighter'} } },
+    { name: 'Mii Lime', codePrefix: 'Lime', hex: '#84cc16', roster: { 1:{name:'Chloe',cls:'Mii Brawler'}, 2:{name:'Haruto',cls:'Mii Gunner'}, 3:{name:'Sylvi',cls:'Mii Swordfighter'}, 4:{name:'Evan',cls:'Mii Gunner'}, 5:{name:'Mei',cls:'Mii Brawler'}, 6:{name:'Rowan',cls:'Mii Swordfighter'}, 7:{name:'Hazel',cls:'Mii Gunner'}, 8:{name:'Taro',cls:'Mii Brawler'} } },
+    { name: 'Mii Green', codePrefix: 'Green', hex: '#10b981', roster: { 1:{name:'Liam',cls:'Mii Brawler'}, 2:{name:'Midori',cls:'Mii Gunner'}, 3:{name:'Garrick',cls:'Mii Swordfighter'}, 4:{name:'Clara',cls:'Mii Swordfighter'}, 5:{name:'Shin',cls:'Mii Gunner'}, 6:{name:'Elara',cls:'Mii Brawler'}, 7:{name:'Miles',cls:'Mii Swordfighter'}, 8:{name:'Rina',cls:'Mii Gunner'} } },
+    { name: 'Mii Cyan', codePrefix: 'Cyan', hex: '#06b6d4', roster: { 1:{name:'Maya',cls:'Mii Brawler'}, 2:{name:'Soraia',cls:'Mii Gunner'}, 3:{name:'Caspian',cls:'Mii Swordfighter'}, 4:{name:'Isaac',cls:'Mii Brawler'}, 5:{name:'Kana',cls:'Mii Swordfighter'}, 6:{name:'Dorian',cls:'Mii Gunner'}, 7:{name:'Zoe',cls:'Mii Brawler'}, 8:{name:'Takeshi',cls:'Mii Swordfighter'} } },
+    { name: 'Mii Blue', codePrefix: 'Blue', hex: '#3b82f6', roster: { 1:{name:'Darius',cls:'Mii Brawler'}, 2:{name:'Natsuki',cls:'Mii Gunner'}, 3:{name:'Hideaki',cls:'Mii Swordfighter'}, 4:{name:'Lydia',cls:'Mii Gunner'}, 5:{name:'Ryota',cls:'Mii Brawler'}, 6:{name:'Isolde',cls:'Mii Swordfighter'}, 7:{name:'Victor',cls:'Mii Gunner'}, 8:{name:'Fumiko',cls:'Mii Brawler'} } },
+    { name: 'Mii Purple', codePrefix: 'Purple', hex: '#8b5cf6', roster: { 1:{name:'Nadia',cls:'Mii Brawler'}, 2:{name:'Kaito',cls:'Mii Gunner'}, 3:{name:'Vespera',cls:'Mii Swordfighter'}, 4:{name:'Adrian',cls:'Mii Swordfighter'}, 5:{name:'Yumi',cls:'Mii Gunner'}, 6:{name:'Alaric',cls:'Mii Brawler'}, 7:{name:'Talia',cls:'Mii Swordfighter'}, 8:{name:'Noboru',cls:'Mii Gunner'} } },
+    { name: 'Mii Pink', codePrefix: 'Pink', hex: '#ec4899', roster: { 1:{name:'Lucas',cls:'Mii Brawler'}, 2:{name:'Sakura',cls:'Mii Gunner'}, 3:{name:'Seraphina',cls:'Mii Swordfighter'}, 4:{name:'Jude',cls:'Mii Brawler'}, 5:{name:'Ayumi',cls:'Mii Swordfighter'}, 6:{name:'Cedric',cls:'Mii Gunner'}, 7:{name:'Hannah',cls:'Mii Brawler'}, 8:{name:'Kazuki',cls:'Mii Swordfighter'} } },
+    { name: 'Mii Brown', codePrefix: 'Brown', hex: '#92400e', roster: { 1:{name:'Mateo',cls:'Mii Brawler'}, 2:{name:'Koharu',cls:'Mii Gunner'}, 3:{name:'Bramwell',cls:'Mii Swordfighter'}, 4:{name:'Ruby',cls:'Mii Gunner'}, 5:{name:'Satoshi',cls:'Mii Brawler'}, 6:{name:'Briar',cls:'Mii Swordfighter'}, 7:{name:'Grant',cls:'Mii Gunner'}, 8:{name:'Chiyo',cls:'Mii Brawler'} } },
+    { name: 'Mii White', codePrefix: 'White', hex: '#cbd5e1', roster: { 1:{name:'Claire',cls:'Mii Brawler'}, 2:{name:'Yukimura',cls:'Mii Gunner'}, 3:{name:'Aeliana',cls:'Mii Swordfighter'}, 4:{name:'Roman',cls:'Mii Swordfighter'}, 5:{name:'Hana',cls:'Mii Gunner'}, 6:{name:'Evander',cls:'Mii Brawler'}, 7:{name:'Sienna',cls:'Mii Swordfighter'}, 8:{name:'Makoto',cls:'Mii Gunner'} } },
+    { name: 'Mii Black', codePrefix: 'Black', hex: '#475569', roster: { 1:{name:'Julian',cls:'Mii Brawler'}, 2:{name:'Kuroha',cls:'Mii Gunner'}, 3:{name:'Draven',cls:'Mii Swordfighter'}, 4:{name:'Vera',cls:'Mii Brawler'}, 5:{name:'Koji',cls:'Mii Swordfighter'}, 6:{name:'Morgana',cls:'Mii Gunner'}, 7:{name:'Cole',cls:'Mii Brawler'}, 8:{name:'Reina',cls:'Mii Swordfighter'} } }
+  ];
+  const MII_MAP = {}; MII_COLORS.forEach(m => MII_MAP[m.name] = m);
+  function resolvePrismInfo(miiColorName, slotNum) {
+    const g = MII_MAP[miiColorName]; if (!g || !g.roster[slotNum]) return null;
+    return { warriorName: g.roster[slotNum].name, cls: g.roster[slotNum].cls, code: `${g.codePrefix} ${slotNum}` };
+  }
+
+  const FIGHTERS = [
+    {name:'Mario',dlc:false,echo:false},{name:'Donkey Kong',dlc:false,echo:false},{name:'Link',dlc:false,echo:false},{name:'Samus',dlc:false,echo:false},{name:'Dark Samus',dlc:false,echo:true},{name:'Yoshi',dlc:false,echo:false},{name:'Kirby',dlc:false,echo:false},{name:'Fox',dlc:false,echo:false},{name:'Pikachu',dlc:false,echo:false},{name:'Luigi',dlc:false,echo:false},{name:'Ness',dlc:false,echo:false},{name:'Captain Falcon',dlc:false,echo:false},{name:'Jigglypuff',dlc:false,echo:false},{name:'Peach',dlc:false,echo:false},{name:'Daisy',dlc:false,echo:true},{name:'Bowser',dlc:false,echo:false},{name:'Ice Climbers',dlc:false,echo:false},{name:'Sheik',dlc:false,echo:false},{name:'Zelda',dlc:false,echo:false},{name:'Dr. Mario',dlc:false,echo:false},{name:'Pichu',dlc:false,echo:false},{name:'Falco',dlc:false,echo:false},{name:'Marth',dlc:false,echo:false},{name:'Lucina',dlc:false,echo:true},{name:'Young Link',dlc:false,echo:false},{name:'Ganondorf',dlc:false,echo:false},{name:'Mewtwo',dlc:false,echo:false},{name:'Roy',dlc:false,echo:false},{name:'Chrom',dlc:false,echo:true},{name:'Mr. Game & Watch',dlc:false,echo:false},{name:'Meta Knight',dlc:false,echo:false},{name:'Pit',dlc:false,echo:false},{name:'Dark Pit',dlc:false,echo:true},{name:'Zero Suit Samus',dlc:false,echo:false},{name:'Wario',dlc:false,echo:false},{name:'Snake',dlc:false,echo:false},{name:'Ike',dlc:false,echo:false},{name:'Pokémon Trainer',dlc:false,echo:false},{name:'Diddy Kong',dlc:false,echo:false},{name:'Lucas',dlc:false,echo:false},{name:'Sonic',dlc:false,echo:false},{name:'King Dedede',dlc:false,echo:false},{name:'Olimar',dlc:false,echo:false},{name:'Lucario',dlc:false,echo:false},{name:'R.O.B.',dlc:false,echo:false},{name:'Toon Link',dlc:false,echo:false},{name:'Wolf',dlc:false,echo:false},{name:'Villager',dlc:false,echo:false},{name:'Mega Man',dlc:false,echo:false},{name:'Wii Fit Trainer',dlc:false,echo:false},{name:'Rosalina & Luma',dlc:false,echo:false},{name:'Little Mac',dlc:false,echo:false},{name:'Greninja',dlc:false,echo:false},{name:'Palutena',dlc:false,echo:false},{name:'Pac-Man',dlc:false,echo:false},{name:'Robin',dlc:false,echo:false},{name:'Shulk',dlc:false,echo:false},{name:'Bowser Jr.',dlc:false,echo:false},{name:'Duck Hunt',dlc:false,echo:false},{name:'Ryu',dlc:false,echo:false},{name:'Ken',dlc:false,echo:true},{name:'Cloud',dlc:false,echo:false},{name:'Corrin',dlc:false,echo:false},{name:'Bayonetta',dlc:false,echo:false},{name:'Inkling',dlc:false,echo:false},{name:'Ridley',dlc:false,echo:false},{name:'Simon',dlc:false,echo:false},{name:'Richter',dlc:false,echo:true},{name:'King K. Rool',dlc:false,echo:false},{name:'Isabelle',dlc:false,echo:false},{name:'Incineroar',dlc:false,echo:false},{name:'Piranha Plant',dlc:true,echo:false},{name:'Joker',dlc:true,echo:false},{name:'Hero',dlc:true,echo:false},{name:'Banjo & Kazooie',dlc:true,echo:false},{name:'Terry',dlc:true,echo:false},{name:'Byleth',dlc:true,echo:false},{name:'Min Min',dlc:true,echo:false},{name:'Steve',dlc:true,echo:false},{name:'Sephiroth',dlc:true,echo:false},{name:'Pyra / Mythra',dlc:true,echo:false},{name:'Kazuya',dlc:true,echo:false},{name:'Sora',dlc:true,echo:false}
+  ];
+  const STAGES = [
+    {num:1,name:'Battlefield',dlc:false},{num:2,name:'Big Battlefield',dlc:false},{num:3,name:'Final Destination',dlc:false},{num:4,name:"Peach's Castle",dlc:false},{num:5,name:'Kongo Jungle',dlc:false},{num:6,name:'Hyrule Castle',dlc:false},{num:7,name:'Super Happy Tree',dlc:false},{num:8,name:'Dream Land',dlc:false},{num:9,name:'Saffron City',dlc:false},{num:10,name:'Mushroom Kingdom',dlc:false},{num:11,name:"Princess Peach's Castle",dlc:false},{num:12,name:'Rainbow Cruise',dlc:false},{num:13,name:'Kongo Falls',dlc:false},{num:14,name:'Jungle Japes',dlc:false},{num:15,name:'Great Bay',dlc:false},{num:16,name:'Temple',dlc:false},{num:17,name:'Brinstar',dlc:false},{num:18,name:"Yoshi's Island (Melee)",dlc:false},{num:19,name:"Yoshi's Story",dlc:false},{num:20,name:'Fountain of Dreams',dlc:false},{num:21,name:'Green Greens',dlc:false},{num:22,name:'Corneria',dlc:false},{num:23,name:'Venom',dlc:false},{num:24,name:'Pokémon Stadium',dlc:false},{num:25,name:'Onett',dlc:false},{num:26,name:'Mushroom Kingdom II',dlc:false},{num:27,name:'Brinstar Depths',dlc:false},{num:28,name:'Big Blue',dlc:false},{num:29,name:'Fourside',dlc:false},{num:30,name:'Delfino Plaza',dlc:false},{num:31,name:'Mushroomy Kingdom',dlc:false},{num:32,name:'Figure-8 Circuit',dlc:false},{num:33,name:'WarioWare, Inc.',dlc:false},{num:34,name:'Bridge of Eldin',dlc:false},{num:35,name:'Norfair',dlc:false},{num:36,name:'Frigate Orpheon',dlc:false},{num:37,name:"Yoshi's Island",dlc:false},{num:38,name:'Halberd',dlc:false},{num:39,name:'Lylat Cruise',dlc:false},{num:40,name:'Pokémon Stadium 2',dlc:false},{num:41,name:'Port Town Aero Dive',dlc:false},{num:42,name:'Castle Siege',dlc:false},{num:43,name:'Distant Planet',dlc:false},{num:44,name:'Smashville',dlc:false},{num:45,name:'New Pork City',dlc:false},{num:46,name:'Summit',dlc:false},{num:47,name:'Skyworld',dlc:false},{num:48,name:'Shadow Moses Island',dlc:false},{num:49,name:"Luigi's Mansion",dlc:false},{num:50,name:'Pirate Ship',dlc:false},{num:51,name:'Spear Pillar',dlc:false},{num:52,name:'75m',dlc:false},{num:53,name:'Mario Bros.',dlc:false},{num:54,name:'Hanenbow',dlc:false},{num:55,name:'Green Hill Zone',dlc:false},{num:56,name:'3D Land',dlc:false},{num:57,name:'Golden Plains',dlc:false},{num:58,name:'Paper Mario',dlc:false},{num:59,name:'Gerudo Valley',dlc:false},{num:60,name:'Spirit Train',dlc:false},{num:61,name:'Dream Land GB',dlc:false},{num:62,name:'Unova Pokémon League',dlc:false},{num:63,name:'Prism Tower',dlc:false},{num:64,name:'Mute City SNES',dlc:false},{num:65,name:'Magicant',dlc:false},{num:66,name:'Arena Ferox',dlc:false},{num:67,name:'Reset Bomb Forest',dlc:false},{num:68,name:'Tortimer Island',dlc:false},{num:69,name:'Balloon Fight',dlc:false},{num:70,name:'Living Room',dlc:false},{num:71,name:'Find Mii',dlc:false},{num:72,name:'Tomodachi Life',dlc:false},{num:73,name:'PictoChat 2',dlc:false},{num:74,name:'Mushroom Kingdom U',dlc:false},{num:75,name:'Mario Galaxy',dlc:false},{num:76,name:'Mario Circuit',dlc:false},{num:77,name:'Skyloft',dlc:false},{num:78,name:'The Great Cave Offensive',dlc:false},{num:79,name:'Kalos Pokémon League',dlc:false},{num:80,name:'Coliseum',dlc:false},{num:81,name:'Flat Zone X',dlc:false},{num:82,name:"Palutena's Temple",dlc:false},{num:83,name:'Gamer',dlc:false},{num:84,name:'Garden of Hope',dlc:false},{num:85,name:'Town and City',dlc:false},{num:86,name:'Wii Fit Studio',dlc:false},{num:87,name:'Boxing Ring',dlc:false},{num:88,name:'Gaur Plain',dlc:false},{num:89,name:'Duck Hunt',dlc:false},{num:90,name:'Wrecking Crew',dlc:false},{num:91,name:'Pilotwings',dlc:false},{num:92,name:'Wuhu Island',dlc:false},{num:93,name:'Windy Hill Zone',dlc:false},{num:94,name:'Wily Castle',dlc:false},{num:95,name:'PAC-LAND',dlc:false},{num:96,name:'Super Mario Maker',dlc:false},{num:97,name:'Suzaku Castle',dlc:false},{num:98,name:'Midgar',dlc:false},{num:99,name:'Umbra Clock Tower',dlc:false},{num:100,name:'New Donk City Hall',dlc:false},{num:101,name:'Great Plateau Tower',dlc:false},{num:102,name:'Moray Towers',dlc:false},{num:103,name:"Dracula's Castle",dlc:false},{num:104,name:'Mementos',dlc:true},{num:105,name:"Yggdrasil's Altar",dlc:true},{num:106,name:'Spiral Mountain',dlc:true},{num:107,name:'King of Fighters Stadium',dlc:true},{num:108,name:'Garreg Mach Monastery',dlc:true},{num:109,name:'Spring Stadium',dlc:true},{num:110,name:'Minecraft World',dlc:true},{num:111,name:'Northern Cave',dlc:true},{num:112,name:'Cloud Sea of Alrest',dlc:true},{num:113,name:'Mishima Dojo',dlc:true},{num:114,name:'Hollow Bastion',dlc:true},{num:115,name:'Small Battlefield',dlc:true}
+  ];
+  const STAGE_FORMS = [{label:'Normal Form',color:'#2563eb'},{label:'Battlefield Form',color:'#0ea5e9'},{label:'Ω Form',color:'#e11d48'}];
+  const SSBU_ITEM_GROUPS = [
+    {group:'Containers',items:['Crate','Rolling Crate','Barrel','Party Ball (Disco Ball)','Capsule','Grass','Sandbag']},
+    {group:'Summoning & Special',items:['Smash Ball','Fake Smash Ball','Assist Trophy','Poké Ball','Master Ball','Dragoon Parts','Daybreak Parts']},
+    {group:'Throwing & Explosives',items:['Bob-omb','Motion-Sensor Bomb','Smart Bomb','Gooey Bomb','X Bomb','Hokkubokku','POW Block','Pitfall','Banana Peel','Green Shell','Red Shell','Freezie','Mr. Saturn','Deku Nut','Smoke Ball','Beehive','Bumper','Unira','Soccer Ball','Bombchu','Cucco','Killer Eye','Boss Galaga','Beastball','Black Hole']},
+    {group:'Battering & Shooting',items:['Home-Run Bat','Beam Sword','Star Rod',"Lip's Stick",'Fire Bar','Ore Club','Killing Edge',"Death's Scythe",'Hammer','Golden Hammer','Ray Gun','Fire Flower','Super Scope','Gust Bellows','Steel Diver','Drill','Banana Gun','Rage Blaster',"Ramblin' Evil Mushroom",'Staff']},
+    {group:'Healing & Status',items:['Maxim Tomato','Heart Container','Fairy Bottle','Food','Healing Sprout','Healing Field','Super Star','Warp Star','Metal Box','Bunny Hood','Superspicy Curry','Timer','Lightning','Bullet Bill','Rocket Belt','Super Leaf','Screw Attack','Back Shield','Franklin Badge','Special Flag','Custom / Other']}
+  ];
+  const RASTER_ROWS = [
+    {key:'KOs',type:'pills',pills:[0,1,2,3]},{key:'Falls',type:'pills',pills:[0,1,2,3]},{key:'Self-Destructs (SDs)',type:'pills',pills:[0,1,2,3]},
+    {key:'Score',type:'stepper',step:1},{key:'Damage Given (%)',type:'stepper',step:10},{key:'Damage Taken (%)',type:'stepper',step:10},{key:'Peak Damage (%)',type:'stepper',step:10},
+    {key:'Launch Distance',type:'stepper',step:50},{key:'Ground Time',type:'time'},{key:'Air Time',type:'time'},{key:'Swim / Edge Time',type:'time'},
+    {key:'Distance Walked',type:'stepper',step:10},{key:'Distance Run',type:'stepper',step:10},{key:'Distance Jumped',type:'stepper',step:10},
+    {key:'Attacks Hit',type:'stepper',step:5},{key:'Attacks Attempted',type:'stepper',step:5},{key:'Hit Ratio (%)',type:'stepper',step:5},
+    {key:'Smash Attacks Used',type:'stepper',step:1},{key:'Special Moves Used',type:'stepper',step:1},{key:'Grabs / Throws',type:'stepper',step:1},
+    {key:'Items Grabbed / Used',type:'items'},{key:'Final Smashes Used',type:'pills',pills:[0,1,2,3]}
+  ];
+  const SKIN_COLORS = ['#ef4444','#f97316','#eab308','#22c55e','#06b6d4','#3b82f6','#8b5cf6','#ec4899'];
+  const CPU_COLORS = ['#2563eb','#0284c7','#06b6d4','#10b981','#84cc16','#eab308','#f97316','#ef4444','#b91c1c'];
+
+  function createDoubleElimBracket(size) {
+    const k = Math.log2(size), winners = [], losers = [];
+    for (let r = 0; r < k; r++) {
+      const count = size / Math.pow(2, r + 1);
+      winners.push(Array.from({length: count}, (_, i) => ({id:`W-R${r+1}-M${i+1}`,side:'W',round:r+1,index:i,p1:null,p2:null,winner:null,arena:null,stats:null})));
+    }
+    for (let lr = 0; lr < 2 * (k - 1); lr++) {
+      const count = size / Math.pow(2, Math.floor(lr / 2) + 2);
+      losers.push(Array.from({length: count}, (_, i) => ({id:`L-R${lr+1}-M${i+1}`,side:'L',round:lr+1,index:i,p1:null,p2:null,winner:null,arena:null,stats:null})));
+    }
+    return {
+      size, winners, losers,
+      grandFinals: [
+        {id:'GF-1',side:'GF',round:1,index:0,label:'Grand Finals (Set 1)',p1:null,p2:null,winner:null,arena:null,stats:null},
+        {id:'GF-RESET',side:'GF',round:2,index:1,label:'Grand Finals Reset',p1:null,p2:null,winner:null,arena:null,stats:null,unlocked:false}
+      ]
+    };
+  }
+
+  let state = {
+    usedSkins: {}, byeRemaining: 264, history: [], mode: 'cascade', sound: true,
+    includeDlc: true, includeEcho: true, webhookUrl: '', bracket: createDoubleElimBracket(1024), activeSide: 'W', selectedPod: 0
+  };
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && typeof saved === 'object') { state = { ...state, ...saved }; if (!state.bracket?.winners) state.bracket = createDoubleElimBracket(1024); }
+  } catch (e) {}
+  function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toastBanner'); el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  /* ==================== PHYSICS BINGO DRUM ENGINE ==================== */
+  const drums = {};
+  function initDrum(id, palette) {
+    const canvas = document.getElementById(id);
+    if (!canvas) return;
+    const cx = canvas.width / 2, cy = 104, radius = 84;
+    const balls = Array.from({ length: 22 }, (_, i) => {
+      const ang = Math.random() * Math.PI * 2;
+      const dist = Math.random() * (radius - 20);
+      return {
+        x: cx + Math.cos(ang) * dist,
+        y: cy + Math.sin(ang) * dist,
+        vx: (Math.random() - 0.5) * 2.2,
+        vy: (Math.random() - 0.5) * 2.2,
+        r: 9 + (i % 3) * 1.4,
+        color: palette[i % palette.length],
+        label: String((i % 9) + 1)
+      };
+    });
+    drums[id] = { canvas, ctx: canvas.getContext('2d'), cx, cy, radius, balls, cageAngle: 0, speed: 0.45, ejectingBall: null };
+  }
+
+  function setDrumPalette(id, palette) {
+    const d = drums[id]; if (!d) return;
+    d.balls.forEach((b, i) => { b.color = palette[i % palette.length]; });
+  }
+
+  function stepDrums() {
+    Object.values(drums).forEach(d => {
+      const { ctx, canvas, cx, cy, radius, balls } = d;
+      d.cageAngle += d.speed * 0.035;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Stand legs
+      ctx.strokeStyle = '#253046'; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(cx - 48, cy + 72); ctx.lineTo(cx - 66, canvas.height - 6);
+      ctx.moveTo(cx + 48, cy + 72); ctx.lineTo(cx + 66, canvas.height - 6); ctx.stroke();
+
+      // Cage shell
+      const grad = ctx.createRadialGradient(cx - 24, cy - 26, 10, cx, cy, radius);
+      grad.addColorStop(0, '#1e293d'); grad.addColorStop(1, '#090c12');
+      ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.fill();
+
+      // Bouncing spheres inside
+      const agit = d.speed > 1 ? d.speed * 0.75 : 0.25;
+      balls.forEach(b => {
+        b.vx += (Math.random() - 0.5) * agit;
+        b.vy += (Math.random() - 0.5) * agit + 0.08;
+        b.vx *= 0.96; b.vy *= 0.96;
+        b.x += b.vx; b.y += b.vy;
+        const dx = b.x - cx, dy = b.y - cy, dist = Math.hypot(dx, dy) || 1;
+        const maxD = radius - b.r - 3;
+        if (dist > maxD) {
+          const nx = dx / dist, ny = dy / dist;
+          b.x = cx + nx * maxD; b.y = cy + ny * maxD;
+          const dot = b.vx * nx + b.vy * ny;
+          b.vx = (b.vx - 2 * dot * nx) * 0.85;
+          b.vy = (b.vy - 2 * dot * ny) * 0.85;
+        }
+        ctx.fillStyle = b.color;
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.35)';
+        ctx.beginPath(); ctx.arc(b.x - b.r * 0.3, b.y - b.r * 0.3, b.r * 0.3, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Rotating wire cage ribs
+      ctx.strokeStyle = d.speed > 1.5 ? 'rgba(255, 46, 76, 0.55)' : 'rgba(143, 155, 179, 0.28)';
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < 6; i++) {
+        const a = d.cageAngle + (i * Math.PI) / 3;
+        ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * radius, cy + Math.sin(a) * radius);
+        ctx.lineTo(cx - Math.cos(a) * radius, cy - Math.sin(a) * radius); ctx.stroke();
+      }
+      ctx.strokeStyle = d.speed > 1.5 ? '#ff2e4c' : '#3b4a6b';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.stroke();
+
+      // Ejecting ball dropping out of bottom chute
+      if (d.ejectingBall) {
+        const eb = d.ejectingBall;
+        eb.y += eb.vy;
+        ctx.fillStyle = eb.color;
+        ctx.beginPath(); ctx.arc(cx, eb.y, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(eb.shortText, cx, eb.y + 3.5);
+      }
+    });
+    requestAnimationFrame(stepDrums);
+  }
+
+  initDrum('drum1', ['#ef4444','#3b82f6','#10b981','#f59e0b','#8b5cf6','#06b6d4']);
+  initDrum('drum2', SKIN_COLORS);
+  initDrum('drum3', CPU_COLORS);
+  initDrum('drumArena', ['#2563eb','#0ea5e9','#e11d48','#10b981','#f59e0b']);
+  initDrum('drumForm', ['#2563eb','#0ea5e9','#e11d48']);
+  requestAnimationFrame(stepDrums);
+
+  function tumbleAndDrop(drumId, chuteId, slotId, orbId, valId, codeText, mainText, color, durationMs, token) {
+    return new Promise(resolve => {
+      const d = drums[drumId], chute = document.getElementById(chuteId), slot = document.getElementById(slotId);
+      if (d) { d.speed = 6.5; d.ejectingBall = null; }
+      chute?.classList.add('ejecting');
+      slot?.classList.remove('locked');
+      setTimeout(() => {
+        if (token !== drawSessionId) return;
+        if (d) {
+          d.speed = 1.2;
+          d.ejectingBall = { y: d.cy + d.radius - 6, vy: 5.5, color, shortText: codeText };
+        }
+      }, Math.max(180, durationMs - 340));
+      setTimeout(() => {
+        if (token !== drawSessionId) return;
+        if (d) { d.speed = 0.45; d.ejectingBall = null; }
+        chute?.classList.remove('ejecting');
+        const orb = document.getElementById(orbId), val = document.getElementById(valId);
+        if (orb) orb.style.background = color;
+        if (val) val.textContent = mainText;
+        slot?.classList.add('locked');
+        playTick(760);
+        resolve();
+      }, durationMs);
+    });
+  }
+
+  let audioCtx = null, lastAudioTime = 0;
+  function ensureAudioContext() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  function playTick(freq = 560) {
+    if (!state.sound || autoRolling) return;
+    try {
+      ensureAudioContext();
+      if (audioCtx.currentTime - lastAudioTime < 0.06) return;
+      lastAudioTime = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = 'triangle'; osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.035, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.03);
+      osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.035);
+    } catch (e) {}
+  }
+
+  function getActiveCharacters() {
+    const list = [];
+    FIGHTERS.forEach(f => { if ((state.includeDlc || !f.dlc) && (state.includeEcho || !f.echo)) { const u = state.usedSkins[f.name] || []; if (u.length < 8) list.push({ name: f.name, category: 'Fighter', color: null, remainingUses: 8 - u.length }); } });
+    MII_COLORS.forEach(m => { const u = state.usedSkins[m.name] || []; if (u.length < 8) list.push({ name: m.name, category: 'Prism Squad', color: m.hex, remainingUses: 8 - u.length }); });
+    return list;
+  }
+  function isByeBlockedForNextSpin() {
+    const w0 = state.bracket.winners[0];
+    for (let i = 0; i < w0.length; i++) {
+      const m = w0[i];
+      if (!m.p1) return i > 0 && !!w0[i - 1].p2?.isBye;
+      if (!m.p2) return !!m.p1.isBye;
+    }
+    return false;
+  }
+  function drawWeightedWarrior() {
+    const chars = getActiveCharacters(), byeAllowed = state.byeRemaining > 0 && !isByeBlockedForNextSpin();
+    const pool = chars.map((c, idx) => ({ label: c.name, category: c.category, weight: c.remainingUses, color: c.color || `hsl(${(idx * 37) % 360}, 65%, 44%)` }));
+    if (byeAllowed) pool.push({ label: '★ BYE', category: 'BYE', weight: state.byeRemaining, color: '#f59e0b' });
+    if (!pool.length) return state.byeRemaining > 0 ? { label: '★ BYE', category: 'BYE', weight: state.byeRemaining, color: '#f59e0b' } : null;
+    let r = Math.random() * pool.reduce((s, p) => s + p.weight, 0);
+    for (const item of pool) { r -= item.weight; if (r <= 0) return item; }
+    return pool[pool.length - 1];
+  }
+  function getActiveStages() { return STAGES.filter(s => state.includeDlc || !s.dlc); }
+  function hasOpenBracketSlots() { return state.bracket.winners[0].some(m => !m.p1 || !m.p2); }
+  function seedIntoBracket(p) { const w0 = state.bracket.winners[0]; for (const m of w0) { if (!m.p1) { m.p1 = p; resolveAutoByes(); return true; } if (!m.p2) { m.p2 = p; resolveAutoByes(); return true; } } return false; }
+  function removeLastSeedFromBracket() { const w0 = state.bracket.winners[0]; for (let i = w0.length - 1; i >= 0; i--) { if (w0[i].p2 && !w0[i].winner) { w0[i].p2 = null; return true; } if (w0[i].p1 && !w0[i].winner) { w0[i].p1 = null; return true; } } return false; }
+  function sendToSheet(payload) { if (!state.webhookUrl) return; try { fetch(state.webhookUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); } catch (e) {} }
+  function syncMatchToWorkspace(m) {
+    if (!m?.winner || !m.p1 || !m.p2 || m.p1.isBye || m.p2.isBye) return;
+    const fmt = (p) => p.prismCode ? `${p.alias} [${p.prismCode} • ${p.prismClass}, Lv.${p.cpu}]` : `${p.name} (Skin ${p.skin}, Lv.${p.cpu})`;
+    const winP = m.winner === 'p1' ? m.p1 : m.p2, loseP = m.winner === 'p1' ? m.p2 : m.p1;
+    const statParts = [];
+    if (m.stats?.rows) Object.entries(m.stats.rows).forEach(([k, v]) => { if (v.p1 !== '' || v.p2 !== '') statParts.push(`${k}: P1=${v.p1 || 0} / P2=${v.p2 || 0}`); });
+    if (m.stats?.itemsP1?.length) statParts.push(`P1 Items: ${m.stats.itemsP1.join(', ')}`);
+    if (m.stats?.itemsP2?.length) statParts.push(`P2 Items: ${m.stats.itemsP2.join(', ')}`);
+    sendToSheet({ event: 'MATCH_RESULT', matchId: m.label || m.id, winner: fmt(winP), loserRaw: fmt(loseP), loserFate: `${m.side === 'W' ? 'Dropped to Losers' : 'Eliminated'}: ${fmt(loseP)}`, arena: m.arena ? `#${m.arena.num} ${m.arena.stage} (${m.arena.form})` : '', duration: m.stats?.duration || '', highlights: (m.stats?.tags || []).join(', '), statsSummary: statParts.join(' | '), notes: m.stats?.notes || '' });
+  }
+  function routeMatchOutcome(side, rIdx, mIdx, winSide, shouldSync = false) {
+    const b = state.bracket; let decided = null;
+    if (side === 'W') {
+      const m = b.winners[rIdx][mIdx]; m.winner = winSide; decided = m;
+      const winObj = winSide === 'p1' ? m.p1 : m.p2, loseObj = winSide === 'p1' ? m.p2 : m.p1;
+      if (rIdx + 1 < b.winners.length) { const nw = b.winners[rIdx + 1][Math.floor(mIdx / 2)]; if (mIdx % 2 === 0) nw.p1 = winObj; else nw.p2 = winObj; } else b.grandFinals[0].p1 = winObj;
+      if (rIdx === 0) { const tl = b.losers[0][Math.floor(mIdx / 2)]; if (mIdx % 2 === 0) tl.p1 = loseObj; else tl.p2 = loseObj; }
+      else { const lr = 2 * rIdx - 1; if (lr < b.losers.length) b.losers[lr][mIdx].p2 = loseObj; }
+    } else if (side === 'L') {
+      const m = b.losers[rIdx][mIdx]; m.winner = winSide; decided = m;
+      const winObj = winSide === 'p1' ? m.p1 : m.p2;
+      if (rIdx + 1 < b.losers.length) { if (rIdx % 2 === 0) b.losers[rIdx + 1][mIdx].p1 = winObj; else { const nl = b.losers[rIdx + 1][Math.floor(mIdx / 2)]; if (mIdx % 2 === 0) nl.p1 = winObj; else nl.p2 = winObj; } } else b.grandFinals[0].p2 = winObj;
+    } else {
+      const m = b.grandFinals[mIdx]; m.winner = winSide; decided = m;
+      if (mIdx === 0) { if (winSide === 'p2') { b.grandFinals[1].unlocked = true; b.grandFinals[1].p1 = m.p1; b.grandFinals[1].p2 = m.p2; } else b.grandFinals[1].unlocked = false; }
+    }
+    if (shouldSync && decided) syncMatchToWorkspace(decided);
+  }
+  function resolveAutoByes() {
+    const b = state.bracket; let changed = true;
+    while (changed) {
+      changed = false;
+      b.winners.forEach((rnd, rIdx) => rnd.forEach((m, mIdx) => { if (m.p1 && m.p2 && !m.winner && (m.p1.isBye || m.p2.isBye)) { routeMatchOutcome('W', rIdx, mIdx, m.p1.isBye ? 'p2' : 'p1', false); changed = true; } }));
+      b.losers.forEach((rnd, rIdx) => rnd.forEach((m, mIdx) => { if (m.p1 && m.p2 && !m.winner && (m.p1.isBye || m.p2.isBye)) { routeMatchOutcome('L', rIdx, mIdx, m.p1.isBye ? 'p2' : 'p1', false); changed = true; } }));
+    }
+  }
+
+  let drawing = false, autoRolling = false, drawSessionId = 0, nextAutoTimer = null, editingMatchLoc = null, tempItemChoices = { p1: [], p2: [] }, activeTabId = 'tabWheels';
+
+  function renderBallTray() {
+    const tray = document.getElementById('ballTray');
+    if (!state.history.length) { tray.innerHTML = `<span style="font-size:0.78rem; color:var(--muted);">No spheres drawn yet.</span>`; return; }
+    tray.innerHTML = state.history.slice(-14).reverse().map(h => {
+      const c = h.category === 'BYE' ? '#f59e0b' : (CPU_COLORS[(h.cpu || 1) - 1] || '#38bdf8');
+      const label = h.category === 'BYE' ? '★ BYE' : `${h.alias || h.fighter} (${h.prismCode || 'S' + h.skin} • Lv${h.cpu})`;
+      return `<div class="tray-pill"><span class="tray-dot" style="background:${c}"></span>${label}</div>`;
+    }).join('');
+  }
+
+  window.__toggleSkinSquare = (charName, skinNum) => {
+    if (!state.usedSkins[charName]) state.usedSkins[charName] = [];
+    const arr = state.usedSkins[charName], idx = arr.indexOf(skinNum);
+    if (idx === -1) arr.push(skinNum); else arr.splice(idx, 1);
+    saveState(); refreshUI();
+  };
+
+  function renderRosterMatrix() {
+    const grid = document.getElementById('rosterGrid'), q = (document.getElementById('rosterSearch')?.value || '').trim().toLowerCase(), allList = [];
+    FIGHTERS.forEach(f => { if ((state.includeDlc || !f.dlc) && (state.includeEcho || !f.echo)) allList.push({ name: f.name, tag: f.dlc ? 'DLC' : f.echo ? 'Echo ε' : 'Fighter', isPrism: false }); });
+    MII_COLORS.forEach(m => allList.push({ name: m.name, tag: `Prism (${m.codePrefix} 1–8)`, searchExtra: Object.values(m.roster).map(r => r.name).join(', ').toLowerCase(), isPrism: true }));
+    grid.innerHTML = allList.filter(i => !q || i.name.toLowerCase().includes(q) || i.tag.toLowerCase().includes(q) || i.searchExtra?.includes(q)).map(item => {
+      const usedSet = new Set(state.usedSkins[item.name] || []);
+      const squares = [1,2,3,4,5,6,7,8].map(n => {
+        let tip = `${item.name} — Skin ${n}`;
+        if (item.isPrism) { const p = resolvePrismInfo(item.name, n); if (p) tip = `${p.code}: ${p.warriorName} (${p.cls})`; }
+        return `<span class="sq ${usedSet.has(n) ? 'used' : ''}" onclick="window.__toggleSkinSquare('${item.name.replace(/'/g, "\\'")}', ${n})" title="${tip}">${n}</span>`;
+      }).join('');
+      return `<div class="char-tile ${usedSet.size >= 8 ? 'all-used' : ''}"><div style="min-width:0;"><div class="char-tile-name">${item.name}</div><div class="char-tile-tag">${item.tag} • ${8 - usedSet.size}/8 left</div></div><div class="skin-squares">${squares}</div></div>`;
+    }).join('');
+  }
+
+  function updateAutoRollButtonUI() {
+    const btn = document.getElementById('autoRollBtn');
+    btn.classList.toggle('running', autoRolling);
+    btn.textContent = autoRolling ? '⏹ Stop Auto-Draw' : '🔄 Auto-Draw: OFF';
+  }
+
+  function refreshUI(lightMode = false) {
+    const totalChars = FIGHTERS.filter(f => (state.includeDlc || !f.dlc) && (state.includeEcho || !f.echo)).length + MII_COLORS.length;
+    const activeChars = getActiveCharacters();
+    let usedPairs = 0; Object.values(state.usedSkins).forEach(a => usedPairs += a.length);
+    const totalPairs = totalChars * 8, pairsLeft = Math.max(0, totalPairs - usedPairs), totalPoolLeft = pairsLeft + state.byeRemaining;
+    const byePct = totalPoolLeft > 0 ? ((state.byeRemaining / totalPoolLeft) * 100).toFixed(1) : '0.0';
+    const blocked = isByeBlockedForNextSpin();
+    let seededCount = 0; state.bracket.winners[0].forEach(m => { if (m.p1) seededCount++; if (m.p2) seededCount++; });
+
+    document.getElementById('statChars').textContent = `${activeChars.length} / ${totalChars}`;
+    document.getElementById('statPairs').textContent = `${pairsLeft} / ${totalPairs}`;
+    document.getElementById('statBye').textContent = `${state.byeRemaining} / 264 (${blocked ? 'Warrior Next' : byePct + '%'})`;
+    document.getElementById('statSeeded').textContent = `${seededCount} / ${state.bracket.size}`;
+    document.getElementById('footW1').textContent = blocked ? `${activeChars.length} Warriors (Next draw guaranteed Warrior)` : `${activeChars.length} Warriors + ★ BYE (${byePct}% odds)`;
+    document.getElementById('footArena').textContent = `${getActiveStages().length} Stages (${state.includeDlc ? '103 Base + 12 DLC' : '103 Base Only'})`;
+    document.getElementById('undoBtn').disabled = state.history.length === 0 || drawing || autoRolling;
+    document.getElementById('soundBtn').textContent = state.sound ? '🔊 SFX On' : '🔇 SFX Off';
+    document.querySelectorAll('#modeSwitch button').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+    const syncBtn = document.getElementById('syncModalBtn');
+    syncBtn.textContent = state.webhookUrl ? '● Sheet + Doc: LIVE' : '● Sheet + Doc Sync';
+    syncBtn.classList.toggle('connected', !!state.webhookUrl);
+    document.getElementById('chkDlc').checked = state.includeDlc;
+    document.getElementById('chkEcho').checked = state.includeEcho;
+    document.getElementById('drawAllBtn').disabled = drawing || autoRolling;
+    document.getElementById('drawArenaBtn').disabled = drawing || autoRolling;
+    updateAutoRollButtonUI();
+    renderBallTray();
+    renderRosterMatrix();
+    if (!lightMode) { renderTreeBracket(); renderChronicle(); }
+  }
+
+  function finalizeDrawResult(picked, skin, cpu, token) {
+    if (token !== drawSessionId) return;
+    if (picked.category === 'BYE') {
+      state.byeRemaining = Math.max(0, state.byeRemaining - 1);
+      document.getElementById('resFighterSub').textContent = `${state.byeRemaining} blank pedestals left`;
+      state.history.push({ fighter: '★ BYE', alias: '★ BYE', category: 'BYE', skin: '-', cpu: '-' });
+      seedIntoBracket({ name: '★ BYE', isBye: true });
+      sendToSheet({ event: 'SPIN', fighter: '★ BYE', category: 'BYE', skin: '-', cpu: '-', byeLeft: state.byeRemaining });
+    } else {
+      if (!state.usedSkins[picked.label]) state.usedSkins[picked.label] = [];
+      state.usedSkins[picked.label].push(skin);
+      let alias = picked.label, prismCode = null, prismClass = null;
+      if (picked.category === 'Prism Squad') {
+        const pInfo = resolvePrismInfo(picked.label, skin);
+        if (pInfo) { alias = pInfo.warriorName; prismCode = pInfo.code; prismClass = pInfo.cls; document.getElementById('resFighter').textContent = `${pInfo.warriorName} (${pInfo.code})`; document.getElementById('resSkin').textContent = `${pInfo.code} • ${pInfo.cls}`; }
+      }
+      document.getElementById('resFighterSub').textContent = `Seeded (${8 - state.usedSkins[picked.label].length}/8 left)`;
+      state.history.push({ fighter: picked.label, alias, prismCode, prismClass, category: picked.category, skin, cpu });
+      seedIntoBracket({ name: picked.label, alias, prismCode, prismClass, category: picked.category, skin, cpu, isBye: false });
+      sendToSheet({ event: 'SPIN', fighter: picked.label, warrior: alias, prismCode: prismCode || '-', category: picked.category, skin, cpu, byeLeft: state.byeRemaining });
+    }
+    drawing = false;
+    if (autoRolling) {
+      refreshUI(true);
+      if (hasOpenBracketSlots() && (getActiveCharacters().length > 0 || state.byeRemaining > 0)) {
+        clearTimeout(nextAutoTimer);
+        nextAutoTimer = setTimeout(() => { if (autoRolling && !drawing && token === drawSessionId) drawFighterSpheres(); }, 260);
+      } else { stopAutoRoll(true); showToast('Auto-Draw complete!'); }
+    } else { saveState(); refreshUI(false); }
+  }
+
+  function drawFighterSpheres() {
+    if (drawing) return;
+    if (!hasOpenBracketSlots()) { stopAutoRoll(true); showToast('All Round 1 bracket slots are full!'); return; }
+    const picked = drawWeightedWarrior(); if (!picked) { stopAutoRoll(true); return; }
+    drawing = true; const myToken = ++drawSessionId; refreshUI(true);
+    const d1 = autoRolling ? 420 : 1150, d2 = autoRolling ? 360 : 950, d3 = autoRolling ? 360 : 950;
+    let skin = null, cpu = null;
+    if (picked.category !== 'BYE') {
+      const used = state.usedSkins[picked.label] || [];
+      const avail = [1,2,3,4,5,6,7,8].filter(n => !used.includes(n));
+      skin = avail[Math.floor(Math.random() * avail.length)];
+      cpu = Math.ceil(Math.random() * 9);
+      setDrumPalette('drum2', used.length ? SKIN_COLORS.filter((_, i) => !used.includes(i + 1)) : SKIN_COLORS);
+    }
+    const skinLabel = picked.category === 'BYE' ? '—' : (picked.category === 'Prism Squad' ? resolvePrismInfo(picked.label, skin)?.code : `Skin ${skin}`);
+    const cpuColor = picked.category === 'BYE' ? '#1c2333' : CPU_COLORS[cpu - 1];
+    (async () => {
+      document.getElementById('resFighter').textContent = 'Tumbling...';
+      await tumbleAndDrop('drum1', 'chute1', 'slot1', 'orb1', 'val1', picked.category === 'BYE' ? 'BYE' : 'W', picked.label, picked.color, d1, myToken);
+      if (myToken !== drawSessionId) return;
+      document.getElementById('resFighter').textContent = picked.label;
+      await tumbleAndDrop('drum2', 'chute2', 'slot2', 'orb2', 'val2', picked.category === 'BYE' ? '—' : `S${skin}`, skinLabel, picked.category === 'BYE' ? '#1c2333' : SKIN_COLORS[skin - 1], d2, myToken);
+      if (myToken !== drawSessionId) return;
+      document.getElementById('resSkin').textContent = skinLabel;
+      await tumbleAndDrop('drum3', 'chute3', 'slot3', 'orb3', 'val3', picked.category === 'BYE' ? '—' : `L${cpu}`, picked.category === 'BYE' ? '—' : `Lv. ${cpu}`, cpuColor, d3, myToken);
+      if (myToken !== drawSessionId) return;
+      document.getElementById('resCpu').textContent = picked.category === 'BYE' ? '—' : `Lv. ${cpu}`;
+      finalizeDrawResult(picked, skin, cpu, myToken);
+    })();
+  }
+
+  function drawArenaSpheres() {
+    if (drawing || autoRolling) return;
+    const stages = getActiveStages(), st = stages[Math.floor(Math.random() * stages.length)], fm = STAGE_FORMS[Math.floor(Math.random() * STAGE_FORMS.length)];
+    drawing = true; const myToken = ++drawSessionId; refreshUI(true);
+    (async () => {
+      document.getElementById('resArena').textContent = 'Tumbling...';
+      await tumbleAndDrop('drumArena', 'chuteArena', 'slotArena', 'orbArena', 'valArena', `#${st.num}`, `#${st.num} ${st.name}`, '#2563eb', 1000, myToken);
+      document.getElementById('resArena').textContent = `#${st.num} ${st.name}`;
+      await tumbleAndDrop('drumForm', 'chuteForm', 'slotForm', 'orbForm', 'valForm', 'FORM', fm.label, fm.color, 850, myToken);
+      document.getElementById('resForm').textContent = fm.label;
+      drawing = false; refreshUI(true);
+    })();
+  }
+
+  function stopAutoRoll(fullRefresh = true) { autoRolling = false; drawing = false; drawSessionId++; clearTimeout(nextAutoTimer); if (fullRefresh) { saveState(); refreshUI(false); } else updateAutoRollButtonUI(); }
+  function undoLastDraw() {
+    if (!state.history.length || drawing || autoRolling) return;
+    const last = state.history.pop();
+    if (last.category === 'BYE') state.byeRemaining = Math.min(264, state.byeRemaining + 1);
+    else if (state.usedSkins[last.fighter]) { const a = state.usedSkins[last.fighter], idx = a.lastIndexOf(last.skin); if (idx !== -1) a.splice(idx, 1); }
+    removeLastSeedFromBracket(); sendToSheet({ event: 'UNDO' }); saveState(); refreshUI(); showToast(`Undid: ${last.alias || last.fighter}`);
+  }
+
+  function renderMatchNodeHTML(m, query) {
+    const rIdx = m.round - 1;
+    const fmt = (p) => !p ? 'TBD' : p.isBye ? '★ BYE' : p.prismCode ? `${p.alias} (${p.prismCode} • Lv${p.cpu})` : `${p.name} (S${p.skin} • Lv${p.cpu})`;
+    const p1L = fmt(m.p1), p2L = fmt(m.p2), loseC = m.side === 'W' ? 'dropped' : 'eliminated';
+    const canWin = m.p1 && m.p2 && !m.p1.isBye && !m.p2.isBye;
+    const hl = query && `${m.id} ${p1L} ${p2L}`.toLowerCase().includes(query);
+    return `<div class="match-node ${m.side === 'L' ? 'losers' : m.side === 'GF' ? 'gf' : ''} ${m.winner ? 'done' : ''} ${hl ? 'highlight' : ''}">
+      <div class="node-head"><strong>${m.label || m.id}</strong><span>${m.winner ? '✓' : ''}</span></div>
+      <div class="node-slot ${m.winner === 'p1' ? 'winner' : m.winner === 'p2' ? loseC : ''}"><div class="node-name">${p1L}</div>${canWin ? `<button type="button" class="node-win-btn" onclick="window.__pickWin('${m.side}',${rIdx},${m.index},'p1')">Win</button>` : ''}</div>
+      <div class="node-slot ${m.winner === 'p2' ? 'winner' : m.winner === 'p1' ? loseC : ''}"><div class="node-name">${p2L}</div>${canWin ? `<button type="button" class="node-win-btn" onclick="window.__pickWin('${m.side}',${rIdx},${m.index},'p2')">Win</button>` : ''}</div>
+      <div class="node-foot"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:165px;">${m.arena ? `🏟️ ${m.arena.stage}` : 'No Arena'}</span><div style="display:flex;gap:3px;"><button type="button" class="node-mini-btn" onclick="window.__rollMatchArena('${m.side}',${rIdx},${m.index})">🏟️</button>${canWin ? `<button type="button" class="node-mini-btn" onclick="window.__openResults('${m.side}',${rIdx},${m.index})">📊</button>` : ''}</div></div>
+    </div>`;
+  }
+
+  function renderTreeBracket() {
+    document.querySelectorAll('#sidePills button').forEach(b => { b.className = 'side-pill'; if (b.dataset.side === state.activeSide) b.classList.add(state.activeSide === 'W' ? 'active-w' : state.activeSide === 'L' ? 'active-l' : 'active-gf'); });
+    const b = state.bracket; document.getElementById('bracketSizeSelect').value = String(b.size);
+    const podSel = document.getElementById('podSelect'), q = document.getElementById('bracketSearch').value.trim().toLowerCase(), canvasEl = document.getElementById('treeCanvas');
+    if (state.activeSide === 'GF') { podSel.style.display = 'none'; canvasEl.innerHTML = `<div class="tree-col" style="width:320px;"><div class="tree-col-header">Grand Finals</div><div class="tree-col-body"><div class="tree-node-wrap">${renderMatchNodeHTML(b.grandFinals[0], q)}</div></div></div>` + (b.grandFinals[1].unlocked ? `<div class="connector-col"><div class="conn-straight"></div></div><div class="tree-col" style="width:320px;"><div class="tree-col-header">Reset</div><div class="tree-col-body"><div class="tree-node-wrap">${renderMatchNodeHTML(b.grandFinals[1], q)}</div></div></div>` : ''); return; }
+    const rounds = state.activeSide === 'W' ? b.winners : b.losers, r0Count = rounds[0].length, maxPod = 16, numPods = Math.max(1, Math.ceil(r0Count / maxPod));
+    podSel.style.display = 'inline-block'; podSel.innerHTML = '';
+    for (let p = 0; p < numPods; p++) { const o = document.createElement('option'); o.value = p; o.textContent = numPods === 1 ? 'Full Tree' : `Pod ${p + 1} of ${numPods}`; podSel.appendChild(o); }
+    if (state.selectedPod >= numPods) state.selectedPod = 0; podSel.value = state.selectedPod;
+    const span = Math.min(r0Count, maxPod), cols = [];
+    if (state.activeSide === 'W') { for (let r = 0; r < Math.min(rounds.length, Math.log2(span) + 1); r++) { const c = span / Math.pow(2, r); cols.push({ title: `Winners R${r + 1}`, matches: rounds[r].slice(state.selectedPod * c, state.selectedPod * c + c) }); } }
+    else { for (let r = 0; r < Math.min(rounds.length, 2 * Math.log2(span)); r++) { const c = Math.max(1, span / Math.pow(2, Math.floor(r / 2))); cols.push({ title: `Losers R${r + 1}`, matches: rounds[r].slice(state.selectedPod * c, state.selectedPod * c + c) }); } }
+    document.getElementById('bracketSummaryText').textContent = `Active Bracket Size: ${b.size} Slots • ${state.activeSide === 'W' ? 'Winners Tree' : 'Losers Tree'}`;
+    let html = '';
+    cols.forEach((col, i) => {
+      html += `<div class="tree-col"><div class="tree-col-header">${col.title}</div><div class="tree-col-body">${col.matches.map(m => `<div class="tree-node-wrap">${renderMatchNodeHTML(m, q)}</div>`).join('')}</div></div>`;
+      if (i < cols.length - 1) { const nc = cols[i + 1].matches.length, cc = col.matches.length; if (cc === nc * 2) html += `<div class="connector-col">${Array(nc).fill('<div class="conn-pair"><div class="conn-bracket"></div></div>').join('')}</div>`; else if (cc === nc) html += `<div class="connector-col">${Array(nc).fill('<div class="conn-pair"><div class="conn-straight"></div></div>').join('')}</div>`; }
+    });
+    canvasEl.innerHTML = html;
+  }
+
+  function renderChronicle() {
+    const lines = [], desc = (p) => p.prismCode ? `${p.alias} [${p.prismCode} • ${p.prismClass}, Lv.${p.cpu}]` : `${p.name} (Skin ${p.skin}, Lv.${p.cpu})`;
+    const collect = (arr) => arr.forEach(rnd => rnd.forEach(m => { if (!m.winner || !m.p1 || !m.p2 || m.p1.isBye || m.p2.isBye) return; const w = m.winner === 'p1' ? m.p1 : m.p2, l = m.winner === 'p1' ? m.p2 : m.p1; lines.push(`=== ${m.id} | WINNER: ${desc(w)} | ${m.side === 'W' ? 'DROPPED' : 'ELIMINATED'}: ${desc(l)} ===`); if (m.arena) lines.push(`Arena: #${m.arena.num} ${m.arena.stage} (${m.arena.form})`); if (m.stats?.notes) lines.push(`Notes: ${m.stats.notes}`); lines.push(''); }));
+    collect(state.bracket.winners); collect(state.bracket.losers); collect([state.bracket.grandFinals]);
+    document.getElementById('chronicleOutput').value = lines.length ? lines.join('\n') : 'No completed duels recorded yet.';
+  }
+
+  function getMatchObj(side, rIdx, mIdx) { return side === 'W' ? state.bracket.winners[rIdx][mIdx] : side === 'L' ? state.bracket.losers[rIdx][mIdx] : state.bracket.grandFinals[mIdx]; }
+  window.__pickWin = (side, rIdx, mIdx, winSide) => { routeMatchOutcome(side, rIdx, mIdx, winSide, true); resolveAutoByes(); saveState(); refreshUI(); showToast('Winner saved & synced!'); };
+  window.__rollMatchArena = (side, rIdx, mIdx) => { const s = getActiveStages(), st = s[Math.floor(Math.random() * s.length)], fm = STAGE_FORMS[Math.floor(Math.random() * STAGE_FORMS.length)]; getMatchObj(side, rIdx, mIdx).arena = { num: st.num, stage: st.name, form: fm.label }; saveState(); refreshUI(); };
+
+  const itemOptionsHTML = `<option value="">-- Choose Item --</option>` + SSBU_ITEM_GROUPS.map(g => `<optgroup label="${g.group}">${g.items.map(it => `<option value="${it}">${it}</option>`).join('')}</optgroup>`).join('');
+  window.__renderItemDropdowns = (ps) => { const inp = document.getElementById(`itemsCount_${ps}`), count = Math.max(0, Math.min(30, parseInt(inp.value, 10) || 0)); inp.value = count; const c = document.getElementById(`itemSlots_${ps}`), cur = Array.from(c.querySelectorAll('select')).map(s => s.value), saved = tempItemChoices[ps] || []; c.innerHTML = Array.from({length: count}, (_, i) => `<div class="item-select-row"><span>#${i+1}</span><select>${itemOptionsHTML}</select></div>`).join(''); c.querySelectorAll('select').forEach((sel, idx) => { const v = cur[idx] ?? saved[idx] ?? ''; if (v) sel.value = v; }); };
+  window.__stepVal = (id, d) => { const el = document.getElementById(id); if (!el) return; el.value = Math.max(0, (parseInt(el.value, 10) || 0) + d); if (id === 'itemsCount_p1') window.__renderItemDropdowns('p1'); if (id === 'itemsCount_p2') window.__renderItemDropdowns('p2'); };
+  window.__setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+
+  window.__openResults = (side, rIdx, mIdx) => {
+    editingMatchLoc = { side, rIdx, mIdx }; const m = getMatchObj(side, rIdx, mIdx);
+    const p1N = m.p1.prismCode ? `${m.p1.alias} (${m.p1.prismCode})` : m.p1.name, p2N = m.p2.prismCode ? `${m.p2.alias} (${m.p2.prismCode})` : m.p2.name;
+    document.getElementById('resModalTitle').textContent = `${m.id}: ${p1N} vs ${p2N}`;
+    document.getElementById('optP1').textContent = `P1: ${p1N}`; document.getElementById('optP2').textContent = `P2: ${p2N}`;
+    document.getElementById('thP1').textContent = `P1 (${p1N})`; document.getElementById('thP2').textContent = `P2 (${p2N})`;
+    document.getElementById('statWinnerSelect').value = m.winner || ''; document.getElementById('statNotes').value = m.stats?.notes || '';
+    const dp = (m.stats?.duration || '').split(':'); document.getElementById('durMin').value = dp[0] || ''; document.getElementById('durSec').value = dp[1] || '';
+    tempItemChoices = { p1: m.stats?.itemsP1 || [], p2: m.stats?.itemsP2 || [] };
+    document.getElementById('statTableBody').innerHTML = RASTER_ROWS.map((row, idx) => {
+      const ex = m.stats?.rows?.[row.key] || { p1: '', p2: '' };
+      const cell = (ps) => {
+        const val = ex[ps], iid = `r_${idx}_${ps}`;
+        if (row.type === 'pills') return `<div class="stepper-cell">${row.pills.map(n => `<button type="button" class="quick-pill" onclick="window.__setVal('${iid}',${n})">${n}</button>`).join('')}<input type="number" min="0" id="${iid}" class="raster-num" value="${val}" /></div>`;
+        if (row.type === 'time') { const pts = String(val || '').split(':'); return `<div class="stepper-cell"><div class="time-pair"><input type="number" min="0" max="99" id="${iid}_m" class="time-box" value="${pts[0]||''}" /><span>:</span><input type="number" min="0" max="59" id="${iid}_s" class="time-box" value="${pts[1]||''}" /></div></div>`; }
+        if (row.type === 'items') { const cid = `itemsCount_${ps}`; return `<div><div class="stepper-cell"><button type="button" class="step-btn" onclick="window.__stepVal('${cid}',-1)">-</button><input type="number" min="0" max="30" id="${cid}" class="raster-num" value="${val||0}" oninput="window.__renderItemDropdowns('${ps}')" /><button type="button" class="step-btn" onclick="window.__stepVal('${cid}',1)">+</button></div><div class="item-slots-wrap" id="itemSlots_${ps}"></div></div>`; }
+        return `<div class="stepper-cell"><button type="button" class="step-btn" onclick="window.__stepVal('${iid}',-${row.step})">-</button><input type="number" min="0" id="${iid}" class="raster-num" value="${val}" /><button type="button" class="step-btn" onclick="window.__stepVal('${iid}',${row.step})">+</button></div>`;
+      };
+      return `<tr><td class="stat-lbl">${row.key}</td><td>${cell('p1')}</td><td>${cell('p2')}</td></tr>`;
+    }).join('');
+    window.__renderItemDropdowns('p1'); window.__renderItemDropdowns('p2');
+    document.getElementById('resultsModal').classList.add('open');
+  };
+
+  document.querySelectorAll('#battleTagStrip .story-tag').forEach(b => b.addEventListener('click', () => b.classList.toggle('active')));
+  document.getElementById('closeResModalBtn').addEventListener('click', () => document.getElementById('resultsModal').classList.remove('open'));
+  document.getElementById('saveResModalBtn').addEventListener('click', () => {
+    if (!editingMatchLoc) return;
+    const { side, rIdx, mIdx } = editingMatchLoc, m = getMatchObj(side, rIdx, mIdx), winSide = document.getElementById('statWinnerSelect').value;
+    const dMin = document.getElementById('durMin').value.trim(), dSec = document.getElementById('durSec').value.trim();
+    const rows = {};
+    RASTER_ROWS.forEach((row, idx) => {
+      if (row.type === 'time') { const m1 = document.getElementById(`r_${idx}_p1_m`).value.trim(), s1 = document.getElementById(`r_${idx}_p1_s`).value.trim(), m2 = document.getElementById(`r_${idx}_p2_m`).value.trim(), s2 = document.getElementById(`r_${idx}_p2_s`).value.trim(); rows[row.key] = { p1: (m1||s1)?`${m1.padStart(2,'0')}:${s1.padStart(2,'0')}`:'', p2: (m2||s2)?`${m2.padStart(2,'0')}:${s2.padStart(2,'0')}`:'' }; }
+      else if (row.type === 'items') rows[row.key] = { p1: document.getElementById('itemsCount_p1').value.trim(), p2: document.getElementById('itemsCount_p2').value.trim() };
+      else rows[row.key] = { p1: document.getElementById(`r_${idx}_p1`).value.trim(), p2: document.getElementById(`r_${idx}_p2`).value.trim() };
+    });
+    m.stats = { duration: (dMin||dSec)?`${dMin.padStart(2,'0')}:${dSec.padStart(2,'0')}`:'', tags: Array.from(document.querySelectorAll('#battleTagStrip .story-tag.active')).map(b => b.dataset.tag), notes: document.getElementById('statNotes').value.trim(), rows, itemsP1: Array.from(document.querySelectorAll('#itemSlots_p1 select')).map(s => s.value).filter(Boolean), itemsP2: Array.from(document.querySelectorAll('#itemSlots_p2 select')).map(s => s.value).filter(Boolean) };
+    if (winSide === 'p1' || winSide === 'p2') { routeMatchOutcome(side, rIdx, mIdx, winSide, true); resolveAutoByes(); } else if (m.winner) syncMatchToWorkspace(m);
+    saveState(); document.getElementById('resultsModal').classList.remove('open'); showToast('Raster saved & synced!'); refreshUI();
+  });
+
+  document.querySelectorAll('.nav-tab').forEach(btn => btn.addEventListener('click', () => {
+    if (autoRolling) stopAutoRoll(false);
+    activeTabId = btn.dataset.tab;
+    document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active'); document.getElementById(activeTabId).classList.add('active');
+    saveState(); refreshUI(false);
+  }));
+  document.querySelectorAll('#sidePills button').forEach(btn => btn.addEventListener('click', () => { state.activeSide = btn.dataset.side; state.selectedPod = 0; saveState(); renderTreeBracket(); }));
+  document.getElementById('drawAllBtn').addEventListener('click', () => { if (autoRolling) stopAutoRoll(true); else drawFighterSpheres(); });
+  document.getElementById('autoRollBtn').addEventListener('click', () => { if (autoRolling) { stopAutoRoll(true); showToast('Auto-Draw stopped.'); } else { autoRolling = true; updateAutoRollButtonUI(); if (!drawing) drawFighterSpheres(); } });
+  document.getElementById('drawArenaBtn').addEventListener('click', drawArenaSpheres);
+  document.getElementById('undoBtn').addEventListener('click', undoLastDraw);
+  document.getElementById('rosterSearch').addEventListener('input', renderRosterMatrix);
+  document.getElementById('bracketSizeSelect').addEventListener('change', e => { stopAutoRoll(false); state.bracket = createDoubleElimBracket(parseInt(e.target.value, 10)); state.activeSide = 'W'; state.selectedPod = 0; saveState(); refreshUI(); });
+  document.getElementById('podSelect').addEventListener('change', e => { state.selectedPod = parseInt(e.target.value, 10); renderTreeBracket(); });
+  document.getElementById('bracketSearch').addEventListener('input', () => renderTreeBracket());
+
+  document.getElementById('autoFillDemoBtn').addEventListener('click', () => {
+    stopAutoRoll(false); const w0 = state.bracket.winners[0], chars = getActiveCharacters();
+    for (let i = 0; i < w0.length; i++) ['p1', 'p2'].forEach(slot => {
+      if (!w0[i][slot]) {
+        if (state.byeRemaining > 0 && !isByeBlockedForNextSpin() && Math.random() < 0.30) { state.byeRemaining--; w0[i][slot] = { name: '★ BYE', isBye: true }; }
+        else if (chars.length) { const c = chars[Math.floor(Math.random() * chars.length)], skin = Math.ceil(Math.random() * 8), cpu = Math.ceil(Math.random() * 9), pInfo = c.category === 'Prism Squad' ? resolvePrismInfo(c.name, skin) : null; w0[i][slot] = { name: c.name, alias: pInfo ? pInfo.warriorName : c.name, prismCode: pInfo ? pInfo.code : null, prismClass: pInfo ? pInfo.cls : null, category: c.category, skin, cpu, isBye: false }; }
+      }
+    });
+    resolveAutoByes(); saveState(); refreshUI(); showToast('Round 1 slots filled!');
+  });
+
+  const arm = (btn, def, armed, fn) => { if (btn.dataset.armed === '1') { btn.dataset.armed = '0'; btn.classList.remove('armed'); btn.textContent = def; fn(); } else { btn.dataset.armed = '1'; btn.classList.add('armed'); btn.textContent = armed; setTimeout(() => { if (btn.dataset.armed === '1') { btn.dataset.armed = '0'; btn.classList.remove('armed'); btn.textContent = def; } }, 3500); } };
+  document.getElementById('clearBracketBtn').addEventListener('click', e => arm(e.currentTarget, 'Clear Bracket', '⚠️ Click Again', () => { stopAutoRoll(false); state.bracket = createDoubleElimBracket(state.bracket.size); state.activeSide = 'W'; state.selectedPod = 0; saveState(); refreshUI(); }));
+  document.getElementById('resetBtn').addEventListener('click', e => arm(e.currentTarget, 'Reset All', '⚠️ Click Again', () => { stopAutoRoll(false); state.usedSkins = {}; state.byeRemaining = 264; state.history = []; state.bracket = createDoubleElimBracket(state.bracket.size); state.activeSide = 'W'; state.selectedPod = 0; saveState(); refreshUI(); }));
+  document.getElementById('copyChronicleBtn').addEventListener('click', () => { const box = document.getElementById('chronicleOutput'); box.select(); document.execCommand('copy'); navigator.clipboard?.writeText(box.value); showToast('Chronicle copied!'); });
+  document.querySelectorAll('#modeSwitch button').forEach(b => b.addEventListener('click', () => { state.mode = b.dataset.mode; saveState(); refreshUI(); }));
+  document.getElementById('soundBtn').addEventListener('click', () => { state.sound = !state.sound; saveState(); refreshUI(true); });
+  document.getElementById('chkDlc').addEventListener('change', e => { state.includeDlc = e.target.checked; saveState(); refreshUI(); });
+  document.getElementById('chkEcho').addEventListener('change', e => { state.includeEcho = e.target.checked; saveState(); refreshUI(); });
+  document.getElementById('syncModalBtn').addEventListener('click', () => { document.getElementById('webhookInput').value = state.webhookUrl || ''; document.getElementById('syncModal').classList.add('open'); });
+  document.getElementById('closeSyncBtn').addEventListener('click', () => document.getElementById('syncModal').classList.remove('open'));
+  document.getElementById('saveSyncBtn').addEventListener('click', () => { state.webhookUrl = document.getElementById('webhookInput').value.trim(); saveState(); document.getElementById('syncModal').classList.remove('open'); showToast('Connected to Sheet + Doc!'); refreshUI(true); });
+
+  refreshUI();
+})();
+</script>
+</body>
+</html>
